@@ -23,7 +23,7 @@ public class CameraTrigger : MonoBehaviour
 
             else
             {
-                cameraMovement.StartFollowingPlayer(offset, targetZPos);
+                cameraMovement.StartFollowingPlayer(offset, targetZPos, damping);
             }
         }
     }
