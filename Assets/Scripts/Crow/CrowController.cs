@@ -10,11 +10,13 @@ namespace StatePattern
         [HideInInspector] public CrowWalk crowWalk;
         [HideInInspector] public CrowPush crowPush;
         [HideInInspector] public CrowHang crowHang;
+        [HideInInspector] public CrowDie crowDie;
 
         private ICrowState currentState;
 
         [HideInInspector] public Animator animator;
         [HideInInspector] public Rigidbody2D rb;
+        [SerializeField] private CameraMovement cameraMovement;
 
         [HideInInspector] public InputAction moveAction, jumpAction, sprintAction, grabAction;
         [HideInInspector] public Vector2 moveValue;
@@ -52,12 +54,17 @@ namespace StatePattern
 
         private CrowGrabController crowGrabController;
 
-
+        //ledge handing 
         public bool ledgeDetected;
         public bool isClimbing;
 
         [SerializeField] Vector2 climbOffset;
         [SerializeField] float climbTime;
+
+
+        //death stuff
+        public GameObject checkpoint;
+        private CheckpointTrigger checkpointTrigger;
 
 
         private void InitializeStates()
@@ -66,6 +73,7 @@ namespace StatePattern
             crowWalk = new CrowWalk(transform, rb, animator, walkSpeed, shiftWalkSpeed, jumpForce, walkingGravityScale, crowGrabController);
             crowPush = new CrowPush(transform, rb, animator, pushSpeed, crowGrabController);
             crowHang = new CrowHang(transform, rb, animator, climbOffset, climbTime);
+            crowDie = new CrowDie(transform, rb, animator, cameraMovement);
 
             SetState(crowWalk);
         }
@@ -114,6 +122,7 @@ namespace StatePattern
         public void WalkStateEnter()
         {
             animator.ResetTrigger("takeOff");
+            cameraMovement.playerRespawning = false;
             SetState(crowWalk);
         }
 
@@ -125,6 +134,11 @@ namespace StatePattern
         public void HangStateEnter()
         {
             SetState(crowHang);
+        }
+
+        public void DieStateEnter()
+        {
+            SetState(crowDie);
         }
 
         public bool IsGrounded(float _rayCastLength)
@@ -207,6 +221,24 @@ namespace StatePattern
             transform.position = transform.position + new Vector3(xOffset, climbOffset.y, transform.position.z);
             isClimbing = false;
             WalkStateEnter();
+        }
+
+        public void Respawn()
+        {
+            checkpointTrigger = checkpoint.GetComponent<CheckpointTrigger>();
+
+            cameraMovement.playerDead = false;
+            cameraMovement.playerRespawning = true;
+
+            Vector3 prevPosition = transform.position;
+
+            transform.position = checkpointTrigger.playerRespawnPoint.transform.position;
+
+            cameraMovement.tpToPlayer(prevPosition, transform.position);
+
+            
+            checkpointTrigger.Respawn();
+            animator.Play("CrowRespawn");
         }
     }
 }
