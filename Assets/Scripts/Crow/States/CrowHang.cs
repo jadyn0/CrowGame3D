@@ -43,7 +43,7 @@ namespace StatePattern
                 crowController.WalkStateEnter();
             }
 
-            if (crowController.moveValue.y > 0)
+            if (crowController.moveValue.y > 0 || crowController.jumpAction.triggered)
             {
                 crowController.isClimbing = true;
                 animator.SetBool("Climb", true);
